@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Find Your Account Type — VedicTrades</title>
+
+  <style>
+    :root{
+      --bg0:#050505;
+      --bg1:#0b0b0c;
+      --card:#0f1012;
+      --text:#e9e9ea;
+      --muted:#a8a8ad;
+      --border:rgba(255,255,255,.10);
+      --border2:rgba(255,255,255,.18);
+      --shadow:0 12px 35px rgba(0,0,0,.6);
+      --accent:#b58cff;
+      --accent2:#7dd3fc;
+    }
+
+    html,body{height:100%;}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 600px at 20% 0%, rgba(181,140,255,.18), transparent 55%),
+        radial-gradient(900px 500px at 90% 10%, rgba(125,211,252,.14), transparent 60%),
+        linear-gradient(180deg, var(--bg1), var(--bg0));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+      box-sizing:border-box;
+    }
+
+    .vtq-container{
+      width:100%;
+      max-width:760px;
+    }
+
+    .vtq-header{
+      text-align:center;
+      margin-bottom:18px;
+    }
+
+    .vtq-header h1{
+      margin:0 0 6px;
+      font-size:32px;
+      font-weight:900;
+      letter-spacing:.3px;
+      background:linear-gradient(90deg,var(--accent),var(--accent2));
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+    }
+
+    .vtq-header p{
+      margin:0;
+      font-size:14px;
+      color:var(--muted);
+    }
+
+    .vtq-card{
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid var(--border);
+      border-radius:18px;
+      padding:20px;
+      box-shadow:var(--shadow);
+    }
+
+    .vtq-progress{font-size:13px;color:var(--muted);margin-bottom:10px;}
+    .vtq-question{font-size:18px;font-weight:800;margin:12px 0;}
+
+    .vtq-options button{
+      width:100%;
+      text-align:left;
+      margin:10px 0;
+      padding:14px;
+      border-radius:14px;
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.03);
+      color:var(--text);
+      cursor:pointer;
+      transition:.15s;
+    }
+    .vtq-options button:hover{
+      border-color:var(--border2);
+      background:rgba(181,140,255,.12);
+      transform:translateY(-1px);
+    }
+
+    .vtq-row{display:flex;gap:10px;margin-top:14px;}
+    .vtq-row button{
+      flex:1;
+      padding:12px;
+      border-radius:14px;
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.03);
+      color:var(--text);
+      cursor:pointer;
+    }
+
+    .vtq-note{
+      margin-top:16px;
+      font-size:13px;
+      color:var(--muted);
+      text-align:center;
+    }
+
+    .vtq-disclaimer{
+      margin-top:6px;
+      font-size:12px;
+      color:#888;
+      text-align:center;
+    }
+
+    .vtq-result{
+      display:none;
+      margin-top:16px;
+    }
+
+    .vtq-acct{
+      margin:10px 0;
+      padding:12px;
+      border-radius:14px;
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.03);
+    }
+
+    .vtq-cta-hidden{opacity:0;visibility:hidden;transform:translateY(6px);}
+    .vtq-cta-show{opacity:1;visibility:visible;transform:translateY(0);transition:.5s;}
+
+    .vtq-cta a{
+      display:block;
+      margin-top:10px;
+      padding:14px;
+      border-radius:14px;
+      border:1px solid var(--border);
+      text-decoration:none;
+      color:var(--text);
+      background:rgba(255,255,255,.03);
+      text-align:center;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="vtq-container">
+    <div class="vtq-header">
+      <h1>Find your account type</h1>
+      <p>Answer a few questions to see what fits your trading style</p>
+    </div>
+
+    <div class="vtq-card vtq-quiz">
+      <div class="vtq-progress"></div>
+      <div class="vtq-question"></div>
+      <div class="vtq-options"></div>
+
+      <div class="vtq-row">
+        <button class="vtq-back">Back</button>
+        <button class="vtq-restart">Restart</button>
+      </div>
+
+      <div class="vtq-note">
+        The AI model makes use of data of over <b>50+ profitable traders</b> to determine the best account type.
+      </div>
+      <div class="vtq-disclaimer">
+        For educational purposes only. Not financial advice.
+      </div>
+    </div>
+
+    <div class="vtq-card vtq-result">
+      <h2>Your Result</h2>
+      <h3 class="vtq-rec"></h3>
+
+      <div class="vtq-acct"><b>Account Size:</b> $50,000 Tradovate</div>
+
+      <ul class="vtq-why"></ul>
+
+      <div class="vtq-cta vtq-cta-hidden">
+        <div class="vtq-cta-inner"></div>
+        <button class="vtq-restart" style="margin-top:12px;width:100%;">Start Over</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function(){
+  const LUCID="https://lucidtrading.com/ref/vedictrades/";
+  const TRADEIFY="https://tradeify.co/?ref=Vedic";
+
+  const Q=[
+    ["style","Your trading style?",["Scalper","Intraday","Mix"]],
+    ["strategy","Do you have a proven strategy?",["Yes","Somewhat","No"]],
+    ["discipline","What is your discipline level?",["Strong","Medium","Weak"]],
+    ["evals","How do you feel about evaluations?",["I don't like them","I am okay with them","I would like evaluations first"]],
+    ["budget","Capital comfort?",["I have over $1,000 to spend","I have less than $500"]],
+    ["priority","What matters more?",["Fast payouts","Long term account survival","Learning"]],
+    ["consistency","Consistency rules affect you?",["No, I dont mind them","Sometimes","Yes, I don't like consistency"]],
+    ["daily","Want daily payouts?",["Yes","No"]]
+  ];
+
+  const quiz=document.querySelector(".vtq-quiz");
+  const result=document.querySelector(".vtq-result");
+  const qEl=document.querySelector(".vtq-question");
+  const pEl=document.querySelector(".vtq-progress");
+  const oEl=document.querySelector(".vtq-options");
+  const recEl=document.querySelector(".vtq-rec");
+  const whyEl=document.querySelector(".vtq-why");
+  const cta=document.querySelector(".vtq-cta");
+  const ctaInner=document.querySelector(".vtq-cta-inner");
+
+  let step=0,ans={};
+
+  function compute(){
+    if(ans.strategy==="No") return ["Lucid Flex",["Best for building consistency","No funded pressure"]];
+    if(ans.style==="Scalper"&&ans.evals==="Hate") return ["Lucid Direct / Tradeify Lightning",["Built for scalpers","No eval grind"]];
+    if(ans.discipline==="Strong") return ["Lucid Flex / Tradeify Flex",["No consistency rule","Long-term friendly"]];
+    return ["Lucid Black",["Stricter rules","For discipline leaks"]];
+  }
+
+  function render(){
+    pEl.textContent=`Question ${step+1} of ${Q.length}`;
+    qEl.textContent=Q[step][1];
+    oEl.innerHTML="";
+    Q[step][2].forEach(v=>{
+      const b=document.createElement("button");
+      b.textContent=v;
+      b.onclick=()=>{ans[Q[step][0]]=v;step++;step<Q.length?render():show();};
+      oEl.appendChild(b);
+    });
+  }
+
+  function show(){
+    quiz.style.display="none";
+    result.style.display="block";
+    const r=compute();
+    recEl.textContent=r[0];
+    whyEl.innerHTML=r[1].map(x=>`<li>${x}</li>`).join("");
+    ctaInner.innerHTML=r[0].includes("/")?
+      `<a href="${LUCID}" target="_blank">Buy Lucid — apply <b>VEDIC</b></a>
+       <a href="${TRADEIFY}" target="_blank">Buy Tradeify — apply <b>VEDIC</b></a>`:
+      r[0].startsWith("Tradeify")?
+      `<a href="${TRADEIFY}" target="_blank">Buy Tradeify — apply <b>VEDIC</b></a>`:
+      `<a href="${LUCID}" target="_blank">Buy Lucid — apply <b>VEDIC</b></a>`;
+    setTimeout(()=>cta.classList.add("vtq-cta-show"),2000);
+  }
+
+  document.querySelectorAll(".vtq-restart").forEach(b=>b.onclick=()=>{step=0;ans={};quiz.style.display="block";result.style.display="none";cta.classList.remove("vtq-cta-show");render();});
+  document.querySelector(".vtq-back").onclick=()=>{if(step>0){step--;render();}};
+
+  render();
+})();
+</script>
+</body>
+</html>
